@@ -1,0 +1,19 @@
+{
+  "name": "superpowers-copilot-cli",
+  "description": "Workflow discipline and skill collection for GitHub Copilot CLI, adapted from Anthropic's superpowers plugin (obra/superpowers).",
+  "version": "0.1.0",
+  "author": {
+    "name": "AustiNight",
+    "email": "austinight@protonmail.com"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "workflow",
+    "tdd",
+    "debugging",
+    "planning",
+    "brainstorming",
+    "superpowers"
+  ]
+}
