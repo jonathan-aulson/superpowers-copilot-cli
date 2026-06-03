@@ -24,7 +24,7 @@ copilot plugin list
 
 A library of skills auto-discovered by Copilot CLI based on their `description` frontmatter, plus a `using-superpowers` meta-skill that establishes the "check for a skill before responding" discipline.
 
-> **Heads-up (v1.0.55):** Copilot CLI ships with a hooks system in its config schema but does **not** fire hooks at runtime yet. The plugin's `hooks/hooks.json` is wired up and ready for when hook execution lands. Until then, see [Manual bootstrap](#manual-bootstrap) below to wire the discipline into your sessions via `AGENTS.md`.
+> **Heads-up (v1.0.55):** Two documented Copilot CLI surfaces are not yet wired up at runtime: (1) the `hooks` system in the config schema (no event fires), and (2) the `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` env var (it registers paths but doesn't inject file content — verified via token-count diffs). Until those land, the working path is a per-repo `AGENTS.md`. The `scripts/init-superpowers.sh` script automates that — see [Per-repo bootstrap](#per-repo-bootstrap) below.
 
 Skills available (v0.1.0):
 
@@ -47,29 +47,32 @@ Skills available (v0.1.0):
 
 Copilot CLI auto-discovers skills by reading the `description` frontmatter of each `skills/<name>/SKILL.md`. The model surfaces a matching skill (via the `skill` tool) when its description matches the request — so the trigger condition in each `description` field is what makes a skill fire.
 
-## Manual bootstrap
+## Per-repo bootstrap
 
-Until Copilot CLI fires `sessionStart` hooks, drop the discipline into your sessions one of two ways:
-
-**Per-repo** — add to your project's `AGENTS.md` (or `.github/copilot-instructions.md`):
-
-```markdown
-## Skills discipline (superpowers-copilot-cli)
-
-Before responding to any message — including clarifying questions — check whether an
-installed skill matches the task and invoke it via the `skill` tool. Even a 1% chance
-that a skill applies is enough to invoke it. If the invoked skill turns out to be
-wrong, you don't have to use it. See the `using-superpowers` skill for the full rule.
-```
-
-**Per-machine** — point Copilot at a directory of shared instruction files via the env var:
+Run this once in each repo where you want the discipline:
 
 ```bash
-export COPILOT_CUSTOM_INSTRUCTIONS_DIRS="$HOME/.copilot-instructions"
-# put the snippet above in $HOME/.copilot-instructions/superpowers.md
+cd /path/to/your/repo
+bash /path/to/superpowers-copilot-cli/scripts/init-superpowers.sh
 ```
 
-Either way, the snippet primes Copilot to invoke `using-superpowers` before the first turn, which then pulls in the full discipline.
+What it does:
+
+- Locates the repo root via `git rev-parse --show-toplevel` (falls back to cwd if not a git repo).
+- Writes a small sentinel-delimited block at the bottom of the repo's `AGENTS.md` (creates the file if missing). The block tells Copilot to invoke a matching skill before each response, with a short skill-priority cheat sheet.
+- Idempotent: re-running updates the managed block in place. Any other content in your `AGENTS.md` is preserved untouched. The block is delimited by `<!-- BEGIN superpowers-copilot-cli bootstrap -->` / `<!-- END … -->` so it's easy to find or remove.
+
+Why per-repo and not global: as of Copilot CLI v1.0.55, the AGENTS.md picked up automatically at the repo root is the only auto-loaded instructions surface that actually injects content into the model context. `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` and `hooks/hooks.json` are documented but the runtime doesn't honor them yet — see [UPSTREAM.md](./UPSTREAM.md) for the empirical evidence.
+
+### Tip: one-line alias
+
+Add to your `~/.bashrc` (or shell rc):
+
+```bash
+alias sp-init='bash /path/to/superpowers-copilot-cli/scripts/init-superpowers.sh'
+```
+
+Then in any new repo: `cd ~/projects/new-thing && sp-init`. Done.
 
 ## Credits
 
