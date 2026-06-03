@@ -26,7 +26,7 @@ Apply these find-and-replace transformations uniformly when porting any skill fr
 
 Skills that need more than mechanical adaptation get a comment block at the top of their adapted SKILL.md (`<!-- adaptation-notes: ... -->`). Examples:
 
-- `using-superpowers` — its body is the source of truth for two derived files: `hooks/hooks.json` (forward-compatible; sessionStart prompt hook for when Copilot CLI starts firing hooks) and `~/.copilot-instructions/superpowers-bootstrap.md` (live today, loaded into every session via `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`). `scripts/sync-bootstrap.sh` regenerates both from the SKILL.md body; run it after any edit. Users opt into the live global path by running `scripts/install-global-bootstrap.sh` once; the hooks.json copy is just staged for the platform to catch up.
+- `using-superpowers` — its body is the source of truth for `hooks/hooks.json`. Use `scripts/sync-bootstrap.sh` after any edit. **Note:** as of Copilot CLI v1.0.55 the hooks system in the config schema is not yet executed at runtime, so `hooks/hooks.json` is wired and ready but does not fire today. Until then, users wire the discipline manually via `AGENTS.md` (see README). The skill itself is still discovered and invokable; only the auto-injection at session start is gated on hook support landing.
 - `using-git-worktrees` — Copilot CLI does not have a worktree-management tool; the adapted skill drops the EnterWorktree tool reference and falls back to `git worktree` commands.
 - `dispatching-parallel-agents` — Copilot CLI's parallel-tool model differs; adapted to focus on "issue multiple independent tool calls in one turn" rather than spawning separate subagents.
 
