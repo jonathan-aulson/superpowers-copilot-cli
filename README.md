@@ -24,7 +24,7 @@ copilot plugin list
 
 A library of skills auto-discovered by Copilot CLI based on their `description` frontmatter, plus a `using-superpowers` meta-skill that establishes the "check for a skill before responding" discipline.
 
-> **Heads-up (v1.0.55):** Copilot CLI ships with a hooks system in its config schema but does **not** fire hooks at runtime yet. The plugin's `hooks/hooks.json` is wired up and ready for when hook execution lands. Until then, see [Manual bootstrap](#manual-bootstrap) below to wire the discipline into your sessions via `AGENTS.md`.
+> **Heads-up (v1.0.55):** Copilot CLI ships with a hooks system in its config schema but does **not** fire hooks at runtime yet. The plugin's `hooks/hooks.json` is wired up and ready for when hook execution lands. Until then, run the [Global bootstrap](#global-bootstrap-one-time) once to make the discipline auto-load in every session via `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`.
 
 Skills available (v0.1.0):
 
@@ -47,11 +47,31 @@ Skills available (v0.1.0):
 
 Copilot CLI auto-discovers skills by reading the `description` frontmatter of each `skills/<name>/SKILL.md`. The model surfaces a matching skill (via the `skill` tool) when its description matches the request — so the trigger condition in each `description` field is what makes a skill fire.
 
-## Manual bootstrap
+## Global bootstrap (one-time)
 
-Until Copilot CLI fires `sessionStart` hooks, drop the discipline into your sessions one of two ways:
+Until Copilot CLI fires `sessionStart` hooks, the recommended path is a one-time installer that wires the discipline into every session of every repo via `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`.
 
-**Per-repo** — add to your project's `AGENTS.md` (or `.github/copilot-instructions.md`):
+```bash
+bash /path/to/superpowers-copilot-cli/scripts/install-global-bootstrap.sh
+source ~/.bashrc                                   # or open a new shell
+echo "$COPILOT_CUSTOM_INSTRUCTIONS_DIRS"           # sanity check
+```
+
+What the installer does:
+
+1. Creates `~/.copilot-instructions/`.
+2. Writes `~/.copilot-instructions/superpowers-bootstrap.md` from this repo's `skills/using-superpowers/SKILL.md` (frontmatter stripped).
+3. Appends a sentinel-delimited `export COPILOT_CUSTOM_INSTRUCTIONS_DIRS=...` block to `~/.bashrc`. Idempotent — safe to re-run; the block is in-place updated, not duplicated.
+
+Notes:
+
+- **Bash only.** If `$SHELL` isn't bash, the installer bails with manual-setup instructions. Pass `--files-only` to write the bootstrap file without touching any rc file.
+- **Sync.** `scripts/sync-bootstrap.sh` regenerates both `hooks/hooks.json` and `~/.copilot-instructions/superpowers-bootstrap.md` (when present) from the source-of-truth `skills/using-superpowers/SKILL.md`. Run it after editing the SKILL.md.
+- **Existing `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` line.** If you already export the var outside the installer's sentinel block, the installer warns and skips the rc edit rather than competing.
+
+### Fallback — per-repo snippet (no rc edit)
+
+If you'd rather not edit `~/.bashrc`, drop this into the project's `AGENTS.md` (or `.github/copilot-instructions.md`) in each repo where you want the discipline:
 
 ```markdown
 ## Skills discipline (superpowers-copilot-cli)
@@ -62,14 +82,7 @@ that a skill applies is enough to invoke it. If the invoked skill turns out to b
 wrong, you don't have to use it. See the `using-superpowers` skill for the full rule.
 ```
 
-**Per-machine** — point Copilot at a directory of shared instruction files via the env var:
-
-```bash
-export COPILOT_CUSTOM_INSTRUCTIONS_DIRS="$HOME/.copilot-instructions"
-# put the snippet above in $HOME/.copilot-instructions/superpowers.md
-```
-
-Either way, the snippet primes Copilot to invoke `using-superpowers` before the first turn, which then pulls in the full discipline.
+Same effect, narrower scope (per-repo instead of all sessions everywhere).
 
 ## Credits
 
