@@ -58,6 +58,14 @@ cd /path/to/your/repo
 
 Invoke the script directly (no `bash` prefix). This matters when you run it from inside a Copilot CLI session: Copilot's snap-confined `bash` lookup picks up `/snap/copilot-cli/<rev>/bin/bash`, which can't execute from a child process — direct invocation lets the shebang resolve to the real system bash inside the child.
 
+**Inside Copilot CLI sessions, use the absolute path — not `~`.** The snap redirects `$HOME` to `~/snap/copilot-cli/<rev>/`, so `~/projects/...` resolves to a path that doesn't exist. Files in your real home are still readable; just spell them out:
+
+```bash
+/home/<you>/projects/superpowers-copilot-cli/scripts/init-superpowers.sh
+```
+
+In a regular terminal (outside Copilot CLI), `~/projects/...` works fine.
+
 What it does:
 
 - Locates the repo root via `git rev-parse --show-toplevel` (falls back to cwd if not a git repo).
