@@ -53,8 +53,10 @@ Run this once in each repo where you want the discipline:
 
 ```bash
 cd /path/to/your/repo
-bash /path/to/superpowers-copilot-cli/scripts/init-superpowers.sh
+/path/to/superpowers-copilot-cli/scripts/init-superpowers.sh
 ```
+
+Invoke the script directly (no `bash` prefix). This matters when you run it from inside a Copilot CLI session: Copilot's snap-confined `bash` lookup picks up `/snap/copilot-cli/<rev>/bin/bash`, which can't execute from a child process — direct invocation lets the shebang resolve to the real system bash inside the child.
 
 What it does:
 
@@ -69,7 +71,7 @@ Why per-repo and not global: as of Copilot CLI v1.0.55, the AGENTS.md picked up 
 Add to your `~/.bashrc` (or shell rc):
 
 ```bash
-alias sp-init='bash /path/to/superpowers-copilot-cli/scripts/init-superpowers.sh'
+alias sp-init='/path/to/superpowers-copilot-cli/scripts/init-superpowers.sh'
 ```
 
 Then in any new repo: `cd ~/projects/new-thing && sp-init`. Done.
