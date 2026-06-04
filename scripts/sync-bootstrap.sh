@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # Regenerates hooks/hooks.json from skills/using-superpowers/SKILL.md.
 # The sessionStart prompt hook must carry the body of the SKILL.md verbatim
 # so Copilot CLI injects the discipline at every session start.

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # Per-repo init for superpowers-copilot-cli.
 #
 # Run this from any directory inside a project. It writes (or updates in

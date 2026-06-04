@@ -56,7 +56,7 @@ cd /path/to/your/repo
 /path/to/superpowers-copilot-cli/scripts/init-superpowers.sh
 ```
 
-Invoke the script directly (no `bash` prefix). This matters when you run it from inside a Copilot CLI session: Copilot's snap-confined `bash` lookup picks up `/snap/copilot-cli/<rev>/bin/bash`, which can't execute from a child process — direct invocation lets the shebang resolve to the real system bash inside the child.
+Invoke the script directly (no `bash` prefix). The shebang is `#!/bin/bash` so it works in both regular shells and inside Copilot CLI sessions — important because Copilot's snap-confined PATH puts `/snap/copilot-cli/<rev>/bin/bash` first, and that binary is permission-denied from a child process; an absolute shebang path bypasses the PATH lookup entirely.
 
 **Inside Copilot CLI sessions, use the absolute path — not `~`.** The snap redirects `$HOME` to `~/snap/copilot-cli/<rev>/`, so `~/projects/...` resolves to a path that doesn't exist. Files in your real home are still readable; just spell them out:
 
@@ -65,6 +65,8 @@ Invoke the script directly (no `bash` prefix). This matters when you run it from
 ```
 
 In a regular terminal (outside Copilot CLI), `~/projects/...` works fine.
+
+If you've copied the script content into a different file with a `#!/usr/bin/env bash` shebang, invoke it via `/usr/bin/bash <path>` to dodge the same PATH issue.
 
 What it does:
 
