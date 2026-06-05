@@ -11,7 +11,7 @@ Brings: a `sessionStart` bootstrap that teaches Copilot to look for a relevant s
 copilot plugin install /path/to/superpowers-copilot-cli
 
 # From GitHub (once published)
-copilot plugin install AustiNight/superpowers-copilot-cli
+copilot plugin install jonathan-aulson/superpowers-copilot-cli
 ```
 
 Verify:
